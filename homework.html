@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="visibility:hidden">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الواجب</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f1f5f9;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    color: #1e293b;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 60px; }
+  .card {
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  }
+  h2 { margin: 0 0 16px; font-size: 22px; }
+  label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 15px; }
+  textarea {
+    width: 100%;
+    min-height: 140px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 16px;
+    resize: vertical;
+  }
+  textarea:focus { outline: 2px solid #93c5fd; border-color: #3b82f6; }
+  input[type=file] { width: 100%; font: inherit; font-size: 15px; }
+  .hint { color: #64748b; font-size: 13px; margin-top: 4px; }
+  .go {
+    margin-top: 18px;
+    padding: 12px 28px;
+    border: 0;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .go:disabled { opacity: 0.6; cursor: wait; }
+  .msg { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 15px; display: none; }
+  .msg.err { display: block; background: #fef2f2; color: #b91c1c; }
+  .msg.ok { display: block; background: #f0fdf4; color: #15803d; }
+  .item { border-top: 1px solid #e2e8f0; padding: 14px 0; }
+  .item:first-child { border-top: 0; }
+  .when { color: #64748b; font-size: 13px; margin-bottom: 6px; }
+  .ans { white-space: pre-wrap; line-height: 1.7; }
+  .file {
+    margin-top: 8px;
+    padding: 6px 12px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    color: #2563eb;
+  }
+  .empty { color: #64748b; text-align: center; padding: 10px 0; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>سلّم واجبك</h2>
+      <form id="form">
+        <label for="answer">إجابتك</label>
+        <textarea id="answer" maxlength="10000" placeholder="اكتب إجابتك هنا..."></textarea>
+        <label for="file">ملف (اختياري)</label>
+        <input id="file" type="file" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp">
+        <div class="hint">PDF أو Word أو صورة. الحد الأقصى 20 ميجا.</div>
+        <button class="go" id="go" type="submit">تسليم</button>
+      </form>
+      <div id="msg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>واجباتي اللي سلّمتها</h2>
+      <div id="list"></div>
+    </div>
+  </div>
+
+<script>
+(async function () {
+  var ctx = await window.requireLogin();
+  if (!ctx) return;
+  window.mountTopbar(ctx, { back: "index.html" });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var MAX = 20 * 1024 * 1024;
+
+  function msg(text, good) {
+    var m = $("msg");
+    m.textContent = text || "";
+    m.className = "msg" + (text ? (good ? " ok" : " err") : "");
+  }
+
+  async function load() {
+    var r = await window.db
+      .from("submissions")
+      .select("id,answer,file_path,file_name,created_at")
+      .eq("user_id", ctx.user.id)
+      .order("created_at", { ascending: false });
+    var list = $("list");
+    list.textContent = "";
+    if (r.error) {
+      list.textContent = "معرفتش أحمّل واجباتك: " + r.error.message;
+      return;
+    }
+    if (!r.data.length) {
+      var e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = "لسه ماسلمتش أي واجب.";
+      list.appendChild(e);
+      return;
+    }
+    r.data.forEach(function (s) {
+      var item = document.createElement("div");
+      item.className = "item";
+      var when = document.createElement("div");
+      when.className = "when";
+      when.textContent = window.fmtDate(s.created_at);
+      item.appendChild(when);
+      if (s.answer) {
+        var ans = document.createElement("div");
+        ans.className = "ans";
+        ans.textContent = s.answer;
+        item.appendChild(ans);
+      }
+      if (s.file_path) {
+        var b = document.createElement("button");
+        b.className = "file";
+        b.type = "button";
+        b.textContent = "📎 " + (s.file_name || "الملف");
+        b.onclick = function () { window.openFile(s.file_path, s.file_name); };
+        item.appendChild(b);
+      }
+      list.appendChild(item);
+    });
+  }
+
+  $("form").onsubmit = async function (e) {
+    e.preventDefault();
+    msg("");
+    var answer = $("answer").value.trim();
+    var file = $("file").files[0] || null;
+    if (!answer && !file) return msg("اكتب إجابة أو ارفع ملف.");
+    if (file && file.size > MAX) return msg("الملف أكبر من 20 ميجا.");
+
+    $("go").disabled = true;
+    try {
+      var path = null, name = null;
+      if (file) {
+        var ext = (file.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8);
+        path = ctx.user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + (ext ? "." + ext : "");
+        var up = await window.db.storage.from("homework").upload(path, file, { contentType: file.type || undefined });
+        if (up.error) throw up.error;
+        name = file.name;
+      }
+      var ins = await window.db.from("submissions").insert({
+        answer: answer || null,
+        file_path: path,
+        file_name: name
+      });
+      if (ins.error) throw ins.error;
+      $("form").reset();
+      msg("اتسلّم الواجب ✅", true);
+      await load();
+    } catch (err) {
+      msg("حصلت مشكلة: " + (err && err.message ? err.message : "غير معروفة"));
+    } finally {
+      $("go").disabled = false;
+    }
+  };
+
+  load();
+})();
+</script>
+</body>
+</html>

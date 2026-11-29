@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="visibility:hidden">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدروس</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: center;
+    padding: 24px;
+  }
+  .box {
+    width: 220px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 28px;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 20px;
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  }
+  .box:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.14);
+    border-color: #3b82f6;
+    color: #2563eb;
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+  <div class="grid">
+    <a class="box" href="lesson.html">الدرس</a>
+    <a class="box" href="homework.html">الواجب</a>
+    <a class="box" href="solution.html">حل الواجب</a>
+  </div>
+<script>
+  window.requireLogin().then(function (ctx) {
+    if (ctx) window.mountTopbar(ctx);
+  });
+</script>
+</body>
+</html>

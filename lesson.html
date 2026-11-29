@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="visibility:hidden">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدرس</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: center;
+    padding: 24px;
+  }
+  .box {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-decoration: none;
+    border-radius: 20px;
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  }
+  a.box:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.14);
+    border-color: #3b82f6;
+    color: #2563eb;
+  }
+  .box.locked {
+    background: #e5e7eb;
+    color: #94a3b8;
+    border-color: #d1d5db;
+    box-shadow: none;
+    cursor: not-allowed;
+    user-select: none;
+  }
+  .lock {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: 28px;
+    height: 28px;
+    color: #64748b;
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+  <div class="grid">
+    <a class="box" href="call.html">الدعوة لحياة المسيح</a>
+
+    <div class="box locked" aria-disabled="true">
+      الإرسالية
+      <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="مقفول"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    </div>
+
+    <div class="box locked" aria-disabled="true">
+      الخدمة
+      <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="مقفول"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    </div>
+
+    <div class="box locked" aria-disabled="true">
+      المجتمع
+      <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="مقفول"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    </div>
+  </div>
+<script>
+  window.requireLogin().then(function (ctx) {
+    if (ctx) window.mountTopbar(ctx, { back: "index.html" });
+  });
+</script>
+</body>
+</html>

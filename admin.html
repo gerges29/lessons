@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="visibility:hidden">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة المعلم</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f1f5f9;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    color: #1e293b;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 24px 16px 60px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 24px; }
+  .count { color: #64748b; font-size: 15px; }
+  input[type=search] {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 16px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+  input[type=search]:focus { outline: 2px solid #93c5fd; border-color: #3b82f6; }
+  .card {
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .who { font-weight: 700; font-size: 18px; }
+  .when { color: #64748b; font-size: 13px; }
+  .ans { white-space: pre-wrap; line-height: 1.7; }
+  .file {
+    margin-top: 10px;
+    padding: 6px 12px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    color: #2563eb;
+  }
+  .empty { color: #64748b; text-align: center; padding: 30px 0; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>واجبات الطلاب</h1>
+      <div class="count" id="count"></div>
+    </div>
+    <input type="search" id="q" placeholder="ابحث باسم الطالب...">
+    <div id="list"></div>
+  </div>
+
+<script>
+(async function () {
+  var ctx = await window.requireLogin({ admin: true });
+  if (!ctx) return;
+  window.mountTopbar(ctx, { back: "index.html", noAdminLink: true });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var all = [];
+
+  function render() {
+    var term = $("q").value.trim().toLowerCase();
+    var rows = all.filter(function (s) {
+      var n = ((s.profiles && s.profiles.full_name) || "").toLowerCase();
+      return !term || n.indexOf(term) !== -1;
+    });
+    $("count").textContent = rows.length + " واجب";
+    var list = $("list");
+    list.textContent = "";
+    if (!rows.length) {
+      var e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = "مفيش واجبات.";
+      list.appendChild(e);
+      return;
+    }
+    rows.forEach(function (s) {
+      var card = document.createElement("div");
+      card.className = "card";
+      var head = document.createElement("div");
+      head.className = "head";
+      var who = document.createElement("div");
+      who.className = "who";
+      who.textContent = (s.profiles && s.profiles.full_name) || "طالب مجهول";
+      var when = document.createElement("div");
+      when.className = "when";
+      when.textContent = window.fmtDate(s.created_at);
+      head.appendChild(who);
+      head.appendChild(when);
+      card.appendChild(head);
+      if (s.answer) {
+        var ans = document.createElement("div");
+        ans.className = "ans";
+        ans.textContent = s.answer;
+        card.appendChild(ans);
+      }
+      if (s.file_path) {
+        var b = document.createElement("button");
+        b.className = "file";
+        b.type = "button";
+        b.textContent = "📎 " + (s.file_name || "الملف");
+        b.onclick = function () { window.openFile(s.file_path, s.file_name); };
+        card.appendChild(b);
+      }
+      list.appendChild(card);
+    });
+  }
+
+  var r = await window.db
+    .from("submissions")
+    .select("id,answer,file_path,file_name,created_at,profiles(full_name)")
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  if (r.error) {
+    $("list").textContent = "معرفتش أحمّل الواجبات: " + r.error.message;
+    return;
+  }
+  all = r.data;
+  render();
+  $("q").addEventListener("input", render);
+})();
+</script>
+</body>
+</html>
