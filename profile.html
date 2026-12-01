@@ -4,93 +4,295 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الملف الشخصي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --ink: #0f1b33;
+    --muted: #5b6785;
+    --line: #e3e8f2;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --blue: #2f5bea;
+    --blue-soft: #e8eeff;
+    --gold: #e8a317;
+    --green: #14935a;
+    --red: #b42318;
+  }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     min-height: 100vh;
-    background: #f1f5f9;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    color: #1e293b;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+    line-height: 1.6;
   }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
-  h1 { margin: 0 0 6px; font-size: 26px; }
-  .sub { color: #64748b; font-size: 14px; margin-bottom: 18px; }
-  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
-  .stat {
-    flex: 1 1 140px;
+  .wrap { max-width: 820px; margin: 0 auto; padding: 24px 16px 72px; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 3px solid #93b0ff; outline-offset: 2px; }
+
+  /* ---- كارت اللاعب ---- */
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .banner {
+    height: 132px;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 14px, rgba(255,255,255,0) 14px 28px),
+      var(--ink);
+  }
+  .hero-body {
+    display: flex;
+    gap: 22px;
+    padding: 0 28px 26px;
+  }
+  .avatar-wrap { position: relative; flex: none; align-self: flex-start; margin-top: -60px; }
+  .avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 5px solid var(--card);
+    font-size: 48px;
+    font-weight: 700;
+    box-shadow: 0 2px 0 rgba(15,27,51,.06);
+  }
+  .cam {
+    position: absolute;
+    bottom: 2px;
+    left: 2px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 3px solid var(--card);
+    background: var(--blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .cam:hover { background: #2349c4; }
+  .cam:disabled { opacity: .6; cursor: wait; }
+  .cam svg { width: 19px; height: 19px; }
+  .info { padding-top: 16px; min-width: 0; flex: 1; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: #2349c4;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .chip.plain { background: #eef1f7; color: var(--muted); font-weight: 500; }
+  .chip svg { width: 15px; height: 15px; }
+  .bio { margin: 14px 0 0; color: #2c3a58; max-width: 60ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .bio.empty { color: #8590a8; }
+  .linkbtn {
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--blue);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .linkbtn:hover { text-decoration: underline; }
+  .bioedit { margin-top: 14px; max-width: 520px; }
+  .bioedit textarea {
+    width: 100%;
+    min-height: 84px;
+    padding: 10px 12px;
+    border: 1px solid #c5cde0;
+    border-radius: 10px;
+    font: inherit;
+    resize: vertical;
     background: #fff;
-    border: 2px solid #e2e8f0;
-    border-radius: 16px;
+    color: var(--ink);
+  }
+  .bioedit .row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .bioedit .count { margin-inline-start: auto; color: var(--muted); font-size: 13px; }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover { background: #2349c4; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+
+  /* ---- الإحصائيات ---- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 16px 0 28px;
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
     padding: 14px 16px;
   }
-  .stat b { display: block; font-size: 24px; margin-bottom: 2px; }
-  .stat span { color: #64748b; font-size: 14px; }
-  .card {
-    background: #fff;
-    border: 2px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 16px 18px;
-    margin-bottom: 14px;
+  .stat .ic {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
   }
-  .when { color: #64748b; font-size: 13px; margin-bottom: 8px; }
-  .ans { white-space: pre-wrap; line-height: 1.7; }
+  .stat .ic svg { width: 22px; height: 22px; }
+  .stat b { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  .ring {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: conic-gradient(var(--gold) 0%, #e8ebf3 0);
+  }
+  .ring i {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--card);
+    display: block;
+  }
+
+  /* ---- الواجبات ---- */
+  h2 { margin: 0 0 14px; font-size: 20px; font-weight: 700; }
+  .sub {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .when { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .when svg { width: 16px; height: 16px; }
+  .ans { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: #1d2a47; }
   .file {
-    margin-top: 10px;
-    padding: 6px 12px;
-    border: 1px solid #cbd5e1;
-    background: #fff;
-    border-radius: 8px;
-    font: inherit;
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    background: #f8f9fd;
+    color: var(--blue);
+    border-radius: 10px;
     font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
-    color: #2563eb;
+    max-width: 100%;
   }
-  .gradebox {
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px dashed #cbd5e1;
+  .file:hover { background: var(--blue-soft); }
+  .file svg { width: 16px; height: 16px; flex: none; }
+  .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .score {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 10px;
+    padding: 5px 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .score b { font-size: 22px; line-height: 1.2; }
+  .score small { opacity: .7; font-size: 14px; }
+  .score.gold { background: var(--gold); color: var(--ink); }
+  .score.gold small { opacity: .75; }
+  .score.wait {
+    background: transparent;
+    color: var(--muted);
+    border: 1px dashed #b8c1d6;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 5px 12px;
+  }
+
+  .grading {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: #f6f8fd;
+    border: 1px solid var(--line);
+    border-radius: 12px;
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
   }
-  .badge {
-    display: inline-block;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 15px;
-  }
-  .badge.done { background: #dcfce7; color: #166534; }
-  .badge.wait { background: #f1f5f9; color: #64748b; font-weight: 600; }
-  .gradebox input {
+  .grading label { font-weight: 600; font-size: 14px; }
+  .grading input {
     width: 84px;
-    padding: 8px 10px;
-    border: 1px solid #cbd5e1;
+    padding: 7px 8px;
+    border: 1px solid #c5cde0;
     border-radius: 8px;
     font: inherit;
-    font-size: 16px;
     direction: ltr;
     text-align: center;
+    background: #fff;
+    color: var(--ink);
   }
-  .gradebox input:focus { outline: 2px solid #93c5fd; border-color: #3b82f6; }
-  .save {
-    padding: 8px 18px;
-    border: 0;
-    border-radius: 8px;
-    background: #2563eb;
-    color: #fff;
-    font: inherit;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .save:disabled { opacity: 0.6; cursor: wait; }
   .note { font-size: 14px; }
-  .note.ok { color: #15803d; }
-  .note.err { color: #b91c1c; }
-  .empty { color: #64748b; text-align: center; padding: 30px 0; }
+  .note.ok { color: var(--green); }
+  .note.err { color: var(--red); }
+  .none { text-align: center; color: var(--muted); padding: 36px 16px; background: var(--card); border: 1px dashed #c5cde0; border-radius: 14px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 15px;
+    z-index: 20;
+    max-width: calc(100vw - 32px);
+  }
+  .toast.err { background: var(--red); }
+  .toast[hidden] { display: none; }
+
+  @media (max-width: 640px) {
+    .hero-body { flex-direction: column; align-items: center; text-align: center; padding: 0 18px 22px; gap: 4px; }
+    .info { padding-top: 6px; }
+    .meta { justify-content: center; }
+    .bio { margin-inline: auto; }
+    .bioedit { margin-inline: auto; text-align: start; width: 100%; }
+    .stats { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -98,20 +300,62 @@
 </head>
 <body>
   <div class="wrap">
-    <h1 id="name"></h1>
-    <div class="sub" id="since"></div>
-    <div class="stats">
-      <div class="stat"><b id="sCount">0</b><span>واجبات اتسلّمت</span></div>
-      <div class="stat"><b id="sGraded">0</b><span>اتصححت</span></div>
-      <div class="stat"><b id="sAvg">—</b><span>متوسط الدرجات</span></div>
-    </div>
+    <section class="hero">
+      <div class="banner"></div>
+      <div class="hero-body">
+        <div class="avatar-wrap">
+          <div class="avatar" id="avatar"></div>
+          <button class="cam" id="cam" type="button" aria-label="تغيير الصورة الشخصية" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          </button>
+          <input type="file" id="pic" accept="image/*" hidden>
+        </div>
+        <div class="info">
+          <h1 id="name"></h1>
+          <div class="meta">
+            <span class="chip">طالب</span>
+            <span class="chip plain" id="since"></span>
+          </div>
+          <p class="bio" id="bio"></p>
+          <button class="linkbtn" id="editBio" type="button" hidden>تعديل النبذة</button>
+          <div class="bioedit" id="bioedit" hidden>
+            <textarea id="bioText" maxlength="200" placeholder="اكتب نبذة قصيرة عن نفسك"></textarea>
+            <div class="row">
+              <button class="btn primary" id="bioSave" type="button">حفظ</button>
+              <button class="btn" id="bioCancel" type="button">إلغاء</button>
+              <span class="count" id="bioCount">0 / 200</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></div>
+        <div><b id="sCount">0</b><span>واجبات مسلّمة</span></div>
+      </div>
+      <div class="stat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></div>
+        <div><b id="sGraded">0</b><span>اتصححت</span></div>
+      </div>
+      <div class="stat">
+        <div class="ring" id="ring"><i></i></div>
+        <div><b id="sAvg">—</b><span>متوسط الدرجات</span></div>
+      </div>
+    </section>
+
+    <h2>الواجبات</h2>
     <div id="list"></div>
   </div>
+  <div class="toast" id="toast" hidden></div>
 
 <script>
 (async function () {
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var $ = function (id) { return document.getElementById(id); };
+  var ICON_CLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.6 8.6a2 2 0 0 1-3-3L15 8"/></svg>';
+  var ICON_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 
   var ctx = await window.requireLogin();
   if (!ctx) return;
@@ -119,7 +363,6 @@
   var param = new URLSearchParams(location.search).get("id");
   var isAdmin = !!ctx.profile.is_admin;
   var targetId;
-
   if (isAdmin) {
     if (!param || !UUID.test(param)) { location.replace("admin.html"); return; }
     targetId = param;
@@ -127,18 +370,130 @@
     if (param && param !== ctx.user.id) { location.replace("profile.html"); return; }
     targetId = ctx.user.id;
   }
+  var isOwner = targetId === ctx.user.id;
 
-  window.mountTopbar(ctx, { back: isAdmin ? "admin.html" : "index.html", noAdminLink: false });
+  window.mountTopbar(ctx, { back: isAdmin ? "admin.html" : "index.html" });
 
-  var pr = await window.db.from("profiles").select("id,full_name,created_at").eq("id", targetId).maybeSingle();
+  var toastTimer;
+  function toast(text, bad) {
+    var t = $("toast");
+    t.textContent = text;
+    t.className = "toast" + (bad ? " err" : "");
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+
+  var pr = await window.db.from("profiles").select("*").eq("id", targetId).maybeSingle();
   if (pr.error || !pr.data) {
-    $("list").textContent = "الطالب مش موجود.";
+    $("name").textContent = "الطالب مش موجود";
     return;
   }
-  $("name").textContent = pr.data.full_name;
-  $("since").textContent = "مسجّل من " + window.fmtDate(pr.data.created_at);
-  document.title = pr.data.full_name;
+  var prof = pr.data;
+  $("name").textContent = prof.full_name;
+  $("since").textContent = "انضم في " + window.fmtDay(prof.created_at);
+  document.title = prof.full_name;
 
+  // ---- الصورة ----
+  var avatarEl = $("avatar");
+  window.paintAvatar(avatarEl, prof.full_name, null);
+  async function loadAvatar() {
+    if (!prof.avatar_path) return window.paintAvatar(avatarEl, prof.full_name, null);
+    var m = await window.getAvatarUrls([prof.avatar_path]);
+    window.paintAvatar(avatarEl, prof.full_name, m[prof.avatar_path] || null);
+  }
+  loadAvatar();
+
+  // ---- النبذة ----
+  function showBio() {
+    var el = $("bio");
+    if (prof.bio) { el.textContent = prof.bio; el.className = "bio"; }
+    else if (isOwner) { el.textContent = "ضيف نبذة قصيرة عن نفسك."; el.className = "bio empty"; }
+    else { el.textContent = ""; el.className = "bio"; }
+  }
+  showBio();
+
+  if (isOwner) {
+    $("cam").hidden = false;
+    $("editBio").hidden = false;
+
+    // قص الصورة مربع وتصغيرها قبل الرفع
+    function toSquareJpeg(file) {
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          var s = Math.min(img.width, img.height);
+          var out = 512;
+          var c = document.createElement("canvas");
+          c.width = out; c.height = out;
+          c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, out, out);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (b) { b ? resolve(b) : reject(new Error("معرفتش أجهّز الصورة")); }, "image/jpeg", 0.85);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("الصورة دي مش مدعومة. جرّب صورة JPG أو PNG.")); };
+        img.src = url;
+      });
+    }
+
+    $("cam").onclick = function () { $("pic").click(); };
+    $("pic").onchange = async function () {
+      var f = this.files[0];
+      this.value = "";
+      if (!f) return;
+      if (!/^image\//.test(f.type)) return toast("اختار ملف صورة.", true);
+      $("cam").disabled = true;
+      try {
+        var blob = await toSquareJpeg(f);
+        var path = ctx.user.id + "/" + Date.now() + ".jpg";
+        var up = await window.db.storage.from("avatars").upload(path, blob, { contentType: "image/jpeg" });
+        if (up.error) throw up.error;
+        var upd = await window.db.from("profiles").update({ avatar_path: path }).eq("id", ctx.user.id).select("id");
+        if (upd.error) throw upd.error;
+        if (!upd.data || !upd.data.length) throw new Error("ما اتحفظتش. تأكد إن update-profile.sql اتشغّل في Supabase.");
+        var old = prof.avatar_path;
+        prof.avatar_path = path;
+        ctx.profile.avatar_path = path;
+        if (old) window.db.storage.from("avatars").remove([old]);
+        await loadAvatar();
+        toast("الصورة اتغيّرت ✅");
+      } catch (err) {
+        toast("حصلت مشكلة: " + (err && err.message ? err.message : "غير معروفة"), true);
+      } finally {
+        $("cam").disabled = false;
+      }
+    };
+
+    $("editBio").onclick = function () {
+      $("bioText").value = prof.bio || "";
+      $("bioCount").textContent = $("bioText").value.length + " / 200";
+      $("bioedit").hidden = false;
+      $("editBio").hidden = true;
+      $("bio").hidden = true;
+      $("bioText").focus();
+    };
+    $("bioText").oninput = function () { $("bioCount").textContent = this.value.length + " / 200"; };
+    function closeBio() {
+      $("bioedit").hidden = true;
+      $("editBio").hidden = false;
+      $("bio").hidden = false;
+    }
+    $("bioCancel").onclick = closeBio;
+    $("bioSave").onclick = async function () {
+      var v = $("bioText").value.trim();
+      $("bioSave").disabled = true;
+      var upd = await window.db.from("profiles").update({ bio: v || null }).eq("id", ctx.user.id).select("id,bio");
+      $("bioSave").disabled = false;
+      if (upd.error) return toast("حصلت مشكلة: " + upd.error.message, true);
+      if (!upd.data || !upd.data.length) return toast("ما اتحفظتش. تأكد إن update-profile.sql اتشغّل في Supabase.", true);
+      prof.bio = upd.data[0].bio;
+      showBio();
+      closeBio();
+      toast("النبذة اتحفظت ✅");
+    };
+  }
+
+  // ---- الواجبات والدرجات ----
   var sr = await window.db
     .from("submissions")
     .select("id,answer,file_path,file_name,created_at,grade,max_grade,graded_at")
@@ -154,51 +509,58 @@
     var x = Number(n);
     return Number.isInteger(x) ? String(x) : String(Math.round(x * 100) / 100);
   }
+  function hasGrade(s) { return s.grade !== null && s.grade !== undefined; }
 
   function stats() {
-    var graded = rows.filter(function (s) { return s.grade !== null && s.grade !== undefined; });
+    var graded = rows.filter(hasGrade);
     $("sCount").textContent = rows.length;
     $("sGraded").textContent = graded.length;
-    if (!graded.length) { $("sAvg").textContent = "—"; return; }
-    var sum = 0;
-    graded.forEach(function (s) { sum += (Number(s.grade) / Number(s.max_grade)) * 100; });
-    $("sAvg").textContent = Math.round(sum / graded.length) + "%";
-  }
-
-  function gradeView(s) {
-    var box = document.createElement("div");
-    box.className = "gradebox";
-    var b = document.createElement("span");
-    if (s.grade !== null && s.grade !== undefined) {
-      b.className = "badge done";
-      b.textContent = "الدرجة: " + fmtNum(s.grade) + " / " + fmtNum(s.max_grade);
-    } else {
-      b.className = "badge wait";
-      b.textContent = "لسه ما اتصححش";
+    var pct = null;
+    if (graded.length) {
+      var sum = 0;
+      graded.forEach(function (s) { sum += (Number(s.grade) / Number(s.max_grade)) * 100; });
+      pct = Math.round(sum / graded.length);
     }
-    box.appendChild(b);
-    return box;
+    $("sAvg").textContent = pct === null ? "—" : pct + "%";
+    $("ring").style.background = "conic-gradient(var(--gold) " + (pct || 0) + "%, #e8ebf3 0)";
   }
 
-  function gradeEdit(s) {
+  function scoreEl(s) {
+    var el = document.createElement("div");
+    if (!hasGrade(s)) {
+      el.className = "score wait";
+      el.textContent = "لسه ما اتصححش";
+      return el;
+    }
+    var pct = (Number(s.grade) / Number(s.max_grade)) * 100;
+    el.className = "score" + (pct >= 85 ? " gold" : "");
+    el.setAttribute("dir", "ltr");
+    var b = document.createElement("b");
+    b.textContent = fmtNum(s.grade);
+    var small = document.createElement("small");
+    small.textContent = "/ " + fmtNum(s.max_grade);
+    el.appendChild(b);
+    el.appendChild(small);
+    return el;
+  }
+
+  function gradingPanel(s, head, rerender) {
     var box = document.createElement("div");
-    box.className = "gradebox";
+    box.className = "grading";
+    var l1 = document.createElement("label");
+    l1.textContent = "الدرجة";
     var g = document.createElement("input");
-    g.type = "number"; g.step = "any"; g.min = "0"; g.placeholder = "الدرجة";
-    g.setAttribute("aria-label", "الدرجة");
-    if (s.grade !== null && s.grade !== undefined) g.value = s.grade;
-    var of = document.createElement("span");
-    of.textContent = "من";
+    g.type = "number"; g.step = "any"; g.min = "0";
+    if (hasGrade(s)) g.value = s.grade;
+    var l2 = document.createElement("label");
+    l2.textContent = "من";
     var m = document.createElement("input");
-    m.type = "number"; m.step = "any"; m.min = "0.01";
-    m.setAttribute("aria-label", "الدرجة الكاملة");
-    m.value = s.max_grade;
+    m.type = "number"; m.step = "any"; m.min = "0.01"; m.value = s.max_grade;
     var save = document.createElement("button");
-    save.type = "button"; save.className = "save"; save.textContent = "حفظ";
+    save.type = "button"; save.className = "btn primary"; save.textContent = "حفظ الدرجة";
     var note = document.createElement("span");
     note.className = "note";
-    if (s.graded_at) { note.textContent = "اتحفظت " + window.fmtDate(s.graded_at); }
-
+    if (s.graded_at) note.textContent = "آخر تعديل " + window.fmtDate(s.graded_at);
     function say(t, good) { note.textContent = t; note.className = "note " + (good ? "ok" : "err"); }
 
     save.onclick = async function () {
@@ -214,32 +576,40 @@
         .select("id,grade,max_grade,graded_at");
       save.disabled = false;
       if (upd.error) return say("حصلت مشكلة: " + upd.error.message);
-      if (!upd.data || !upd.data.length) return say("ما اتحفظتش. تأكد إنك شغّلت update-grades.sql وإن حسابك معلم.");
+      if (!upd.data || !upd.data.length) return say("ما اتحفظتش. تأكد إن update-grades.sql اتشغّل وإن حسابك معلم.");
       s.grade = upd.data[0].grade;
       s.max_grade = upd.data[0].max_grade;
       s.graded_at = upd.data[0].graded_at;
       say(gv === null ? "اتمسحت الدرجة ✅" : "اتحفظت ✅", true);
+      var fresh = scoreEl(s);
+      head.replaceChild(fresh, head.lastChild);
       stats();
     };
-
-    box.appendChild(g); box.appendChild(of); box.appendChild(m); box.appendChild(save); box.appendChild(note);
+    [l1, g, l2, m, save, note].forEach(function (x) { box.appendChild(x); });
     return box;
   }
 
   var list = $("list");
   if (!rows.length) {
     var e = document.createElement("div");
-    e.className = "empty";
-    e.textContent = "لسه ما سلّمش أي واجب.";
+    e.className = "none";
+    e.textContent = isOwner ? "لسه ما سلّمتش أي واجب. من صفحة «الواجب» تقدر تسلّم أول واجب." : "لسه ما سلّمش أي واجب.";
     list.appendChild(e);
   }
   rows.forEach(function (s) {
-    var card = document.createElement("div");
-    card.className = "card";
+    var card = document.createElement("article");
+    card.className = "sub";
+    var head = document.createElement("div");
+    head.className = "sub-head";
     var when = document.createElement("div");
     when.className = "when";
-    when.textContent = window.fmtDate(s.created_at);
-    card.appendChild(when);
+    when.innerHTML = ICON_CAL;
+    var wt = document.createElement("span");
+    wt.textContent = window.fmtDate(s.created_at);
+    when.appendChild(wt);
+    head.appendChild(when);
+    head.appendChild(scoreEl(s));
+    card.appendChild(head);
     if (s.answer) {
       var ans = document.createElement("div");
       ans.className = "ans";
@@ -248,13 +618,16 @@
     }
     if (s.file_path) {
       var b = document.createElement("button");
-      b.className = "file";
       b.type = "button";
-      b.textContent = "📎 " + (s.file_name || "الملف");
+      b.className = "file";
+      b.innerHTML = ICON_CLIP;
+      var bt = document.createElement("span");
+      bt.textContent = s.file_name || "الملف";
+      b.appendChild(bt);
       b.onclick = function () { window.openFile(s.file_path, s.file_name); };
       card.appendChild(b);
     }
-    card.appendChild(isAdmin ? gradeEdit(s) : gradeView(s));
+    if (isAdmin) card.appendChild(gradingPanel(s, head));
     list.appendChild(card);
   });
   stats();

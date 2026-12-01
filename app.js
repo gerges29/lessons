@@ -42,11 +42,19 @@
       location.replace("login.html");
       return null;
     }
+    // لو تحديث الصور لسه ما اتشغّلش في قاعدة البيانات، نرجع للأعمدة القديمة
     var p = await window.db
       .from("profiles")
-      .select("full_name,is_admin")
+      .select("full_name,is_admin,avatar_path,bio")
       .eq("id", session.user.id)
       .maybeSingle();
+    if (p.error) {
+      p = await window.db
+        .from("profiles")
+        .select("full_name,is_admin")
+        .eq("id", session.user.id)
+        .maybeSingle();
+    }
     var profile = p.data || { full_name: "", is_admin: false };
     if (opts.admin && !profile.is_admin) {
       location.replace("index.html");
@@ -56,30 +64,97 @@
     return { user: session.user, profile: profile };
   };
 
+  // ---------- الصور الشخصية ----------
+  var COLORS = ["#2f5bea", "#0e8f8a", "#c2410c", "#7c3aed", "#be185d", "#15803d", "#b45309", "#0369a1"];
+
+  window.avatarColor = function (name) {
+    var h = 0;
+    var s = name || "";
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return COLORS[h % COLORS.length];
+  };
+
+  function paintInitial(el, name) {
+    el.textContent = "";
+    el.style.background = window.avatarColor(name);
+    el.style.color = "#fff";
+    var ch = Array.from((name || "").trim())[0] || "؟";
+    el.textContent = ch;
+  }
+
+  // بيرسم الصورة أو أول حرف من الاسم جوه العنصر
+  window.paintAvatar = function (el, name, url) {
+    el.style.display = "flex";
+    el.style.alignItems = "center";
+    el.style.justifyContent = "center";
+    el.style.overflow = "hidden";
+    if (!url) return paintInitial(el, name);
+    el.textContent = "";
+    var img = document.createElement("img");
+    img.alt = name || "";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block";
+    img.onerror = function () { paintInitial(el, name); };
+    img.src = url;
+    el.style.background = "#e3e8f2";
+    el.appendChild(img);
+  };
+
+  // بيجيب روابط مؤقتة (ساعة) لمجموعة صور مرة واحدة
+  window.getAvatarUrls = async function (paths) {
+    var map = {};
+    var uniq = [];
+    (paths || []).forEach(function (p) {
+      if (p && uniq.indexOf(p) === -1) uniq.push(p);
+    });
+    if (!uniq.length || !window.db) return map;
+    var r = await window.db.storage.from("avatars").createSignedUrls(uniq, 3600);
+    if (r.error || !r.data) return map;
+    r.data.forEach(function (x) {
+      if (x.signedUrl) map[x.path] = x.signedUrl;
+    });
+    return map;
+  };
+
   function mkLink(text, href) {
     var a = document.createElement("a");
     a.textContent = text;
     a.href = href;
-    a.style.cssText = "color:#2563eb;text-decoration:none;font-size:15px";
+    a.style.cssText = "color:#2f5bea;text-decoration:none;font-size:15px;font-weight:600";
     return a;
   }
 
-  // الشريط اللي فوق: الاسم + رجوع + خروج + لوحة المعلم
+  // الشريط اللي فوق: الصورة + الاسم + رجوع + خروج + لوحة المعلم
   window.mountTopbar = function (ctx, opts) {
     opts = opts || {};
     var bar = document.createElement("div");
     bar.style.cssText =
-      "position:fixed;top:0;right:0;left:0;height:56px;display:flex;align-items:center;" +
-      "justify-content:space-between;padding:0 20px;background:#fff;border-bottom:1px solid #e2e8f0;" +
-      "font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:16px;color:#1e293b;z-index:10";
+      "position:fixed;top:0;right:0;left:0;height:60px;display:flex;align-items:center;" +
+      "justify-content:space-between;padding:0 20px;background:#fff;border-bottom:1px solid #e3e8f2;" +
+      "font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;font-size:16px;color:#0f1b33;z-index:10";
 
     var right = document.createElement("div");
-    right.style.cssText = "display:flex;align-items:center;gap:16px";
+    right.style.cssText = "display:flex;align-items:center;gap:16px;min-width:0";
     if (opts.back) right.appendChild(mkLink("← رجوع", opts.back));
+
+    var me = document.createElement(ctx.profile.is_admin ? "div" : "a");
+    if (!ctx.profile.is_admin) me.href = "profile.html";
+    me.style.cssText = "display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:0";
+    var av = document.createElement("div");
+    av.style.cssText = "width:36px;height:36px;border-radius:50%;flex:none;font-weight:700;font-size:16px";
+    window.paintAvatar(av, ctx.profile.full_name, null);
     var nm = document.createElement("span");
     nm.textContent = ctx.profile.full_name;
-    nm.style.fontWeight = "700";
-    right.appendChild(nm);
+    nm.style.cssText = "font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw";
+    me.appendChild(av);
+    me.appendChild(nm);
+    right.appendChild(me);
+
+    if (ctx.profile.avatar_path) {
+      window.getAvatarUrls([ctx.profile.avatar_path]).then(function (m) {
+        var u = m[ctx.profile.avatar_path];
+        if (u) window.paintAvatar(av, ctx.profile.full_name, u);
+      });
+    }
 
     var left = document.createElement("div");
     left.style.cssText = "display:flex;align-items:center;gap:16px";
@@ -98,12 +173,20 @@
     bar.appendChild(right);
     bar.appendChild(left);
     document.body.appendChild(bar);
-    document.body.style.paddingTop = "56px";
+    document.body.style.paddingTop = "60px";
   };
 
   window.fmtDate = function (iso) {
     try {
       return new Date(iso).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+    } catch (e) {
+      return iso;
+    }
+  };
+
+  window.fmtDay = function (iso) {
+    try {
+      return new Date(iso).toLocaleDateString("ar-EG", { dateStyle: "long" });
     } catch (e) {
       return iso;
     }
