@@ -69,6 +69,9 @@
     color: #2563eb;
   }
   .empty { color: #64748b; text-align: center; padding: 10px 0; }
+  .badge { display: inline-block; margin-top: 10px; margin-inline-start: 8px; padding: 5px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+  .badge.done { background: #dcfce7; color: #166534; }
+  .badge.wait { background: #f1f5f9; color: #64748b; font-weight: 600; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -113,7 +116,7 @@
   async function load() {
     var r = await window.db
       .from("submissions")
-      .select("id,answer,file_path,file_name,created_at")
+      .select("id,answer,file_path,file_name,created_at,grade,max_grade")
       .eq("user_id", ctx.user.id)
       .order("created_at", { ascending: false });
     var list = $("list");
@@ -150,6 +153,13 @@
         b.onclick = function () { window.openFile(s.file_path, s.file_name); };
         item.appendChild(b);
       }
+      var gr = document.createElement("div");
+      gr.className = s.grade !== null && s.grade !== undefined ? "badge done" : "badge wait";
+      gr.textContent =
+        s.grade !== null && s.grade !== undefined
+          ? "الدرجة: " + Number(s.grade) + " / " + Number(s.max_grade)
+          : "لسه ما اتصححش";
+      item.appendChild(gr);
       list.appendChild(item);
     });
   }

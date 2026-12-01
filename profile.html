@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="visibility:hidden">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الملف الشخصي</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f1f5f9;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    color: #1e293b;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  .sub { color: #64748b; font-size: 14px; margin-bottom: 18px; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .stat {
+    flex: 1 1 140px;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .stat b { display: block; font-size: 24px; margin-bottom: 2px; }
+  .stat span { color: #64748b; font-size: 14px; }
+  .card {
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .when { color: #64748b; font-size: 13px; margin-bottom: 8px; }
+  .ans { white-space: pre-wrap; line-height: 1.7; }
+  .file {
+    margin-top: 10px;
+    padding: 6px 12px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    color: #2563eb;
+  }
+  .gradebox {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #cbd5e1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .badge.done { background: #dcfce7; color: #166534; }
+  .badge.wait { background: #f1f5f9; color: #64748b; font-weight: 600; }
+  .gradebox input {
+    width: 84px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 16px;
+    direction: ltr;
+    text-align: center;
+  }
+  .gradebox input:focus { outline: 2px solid #93c5fd; border-color: #3b82f6; }
+  .save {
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .save:disabled { opacity: 0.6; cursor: wait; }
+  .note { font-size: 14px; }
+  .note.ok { color: #15803d; }
+  .note.err { color: #b91c1c; }
+  .empty { color: #64748b; text-align: center; padding: 30px 0; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <h1 id="name"></h1>
+    <div class="sub" id="since"></div>
+    <div class="stats">
+      <div class="stat"><b id="sCount">0</b><span>واجبات اتسلّمت</span></div>
+      <div class="stat"><b id="sGraded">0</b><span>اتصححت</span></div>
+      <div class="stat"><b id="sAvg">—</b><span>متوسط الدرجات</span></div>
+    </div>
+    <div id="list"></div>
+  </div>
+
+<script>
+(async function () {
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var ctx = await window.requireLogin();
+  if (!ctx) return;
+
+  var param = new URLSearchParams(location.search).get("id");
+  var isAdmin = !!ctx.profile.is_admin;
+  var targetId;
+
+  if (isAdmin) {
+    if (!param || !UUID.test(param)) { location.replace("admin.html"); return; }
+    targetId = param;
+  } else {
+    if (param && param !== ctx.user.id) { location.replace("profile.html"); return; }
+    targetId = ctx.user.id;
+  }
+
+  window.mountTopbar(ctx, { back: isAdmin ? "admin.html" : "index.html", noAdminLink: false });
+
+  var pr = await window.db.from("profiles").select("id,full_name,created_at").eq("id", targetId).maybeSingle();
+  if (pr.error || !pr.data) {
+    $("list").textContent = "الطالب مش موجود.";
+    return;
+  }
+  $("name").textContent = pr.data.full_name;
+  $("since").textContent = "مسجّل من " + window.fmtDate(pr.data.created_at);
+  document.title = pr.data.full_name;
+
+  var sr = await window.db
+    .from("submissions")
+    .select("id,answer,file_path,file_name,created_at,grade,max_grade,graded_at")
+    .eq("user_id", targetId)
+    .order("created_at", { ascending: false });
+  if (sr.error) {
+    $("list").textContent = "معرفتش أحمّل الواجبات: " + sr.error.message;
+    return;
+  }
+  var rows = sr.data;
+
+  function fmtNum(n) {
+    var x = Number(n);
+    return Number.isInteger(x) ? String(x) : String(Math.round(x * 100) / 100);
+  }
+
+  function stats() {
+    var graded = rows.filter(function (s) { return s.grade !== null && s.grade !== undefined; });
+    $("sCount").textContent = rows.length;
+    $("sGraded").textContent = graded.length;
+    if (!graded.length) { $("sAvg").textContent = "—"; return; }
+    var sum = 0;
+    graded.forEach(function (s) { sum += (Number(s.grade) / Number(s.max_grade)) * 100; });
+    $("sAvg").textContent = Math.round(sum / graded.length) + "%";
+  }
+
+  function gradeView(s) {
+    var box = document.createElement("div");
+    box.className = "gradebox";
+    var b = document.createElement("span");
+    if (s.grade !== null && s.grade !== undefined) {
+      b.className = "badge done";
+      b.textContent = "الدرجة: " + fmtNum(s.grade) + " / " + fmtNum(s.max_grade);
+    } else {
+      b.className = "badge wait";
+      b.textContent = "لسه ما اتصححش";
+    }
+    box.appendChild(b);
+    return box;
+  }
+
+  function gradeEdit(s) {
+    var box = document.createElement("div");
+    box.className = "gradebox";
+    var g = document.createElement("input");
+    g.type = "number"; g.step = "any"; g.min = "0"; g.placeholder = "الدرجة";
+    g.setAttribute("aria-label", "الدرجة");
+    if (s.grade !== null && s.grade !== undefined) g.value = s.grade;
+    var of = document.createElement("span");
+    of.textContent = "من";
+    var m = document.createElement("input");
+    m.type = "number"; m.step = "any"; m.min = "0.01";
+    m.setAttribute("aria-label", "الدرجة الكاملة");
+    m.value = s.max_grade;
+    var save = document.createElement("button");
+    save.type = "button"; save.className = "save"; save.textContent = "حفظ";
+    var note = document.createElement("span");
+    note.className = "note";
+    if (s.graded_at) { note.textContent = "اتحفظت " + window.fmtDate(s.graded_at); }
+
+    function say(t, good) { note.textContent = t; note.className = "note " + (good ? "ok" : "err"); }
+
+    save.onclick = async function () {
+      var maxV = parseFloat(m.value);
+      if (!(maxV > 0)) return say("الدرجة الكاملة لازم تكون أكبر من صفر.");
+      var gv = g.value.trim() === "" ? null : parseFloat(g.value);
+      if (gv !== null && (isNaN(gv) || gv < 0 || gv > maxV)) return say("الدرجة لازم تكون بين 0 و " + fmtNum(maxV) + ".");
+      save.disabled = true;
+      var upd = await window.db
+        .from("submissions")
+        .update({ grade: gv, max_grade: maxV, graded_at: gv === null ? null : new Date().toISOString() })
+        .eq("id", s.id)
+        .select("id,grade,max_grade,graded_at");
+      save.disabled = false;
+      if (upd.error) return say("حصلت مشكلة: " + upd.error.message);
+      if (!upd.data || !upd.data.length) return say("ما اتحفظتش. تأكد إنك شغّلت update-grades.sql وإن حسابك معلم.");
+      s.grade = upd.data[0].grade;
+      s.max_grade = upd.data[0].max_grade;
+      s.graded_at = upd.data[0].graded_at;
+      say(gv === null ? "اتمسحت الدرجة ✅" : "اتحفظت ✅", true);
+      stats();
+    };
+
+    box.appendChild(g); box.appendChild(of); box.appendChild(m); box.appendChild(save); box.appendChild(note);
+    return box;
+  }
+
+  var list = $("list");
+  if (!rows.length) {
+    var e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = "لسه ما سلّمش أي واجب.";
+    list.appendChild(e);
+  }
+  rows.forEach(function (s) {
+    var card = document.createElement("div");
+    card.className = "card";
+    var when = document.createElement("div");
+    when.className = "when";
+    when.textContent = window.fmtDate(s.created_at);
+    card.appendChild(when);
+    if (s.answer) {
+      var ans = document.createElement("div");
+      ans.className = "ans";
+      ans.textContent = s.answer;
+      card.appendChild(ans);
+    }
+    if (s.file_path) {
+      var b = document.createElement("button");
+      b.className = "file";
+      b.type = "button";
+      b.textContent = "📎 " + (s.file_name || "الملف");
+      b.onclick = function () { window.openFile(s.file_path, s.file_name); };
+      card.appendChild(b);
+    }
+    card.appendChild(isAdmin ? gradeEdit(s) : gradeView(s));
+    list.appendChild(card);
+  });
+  stats();
+})();
+</script>
+</body>
+</html>

@@ -84,6 +84,7 @@
     var left = document.createElement("div");
     left.style.cssText = "display:flex;align-items:center;gap:16px";
     if (ctx.profile.is_admin && !opts.noAdminLink) left.appendChild(mkLink("لوحة المعلم", "admin.html"));
+    if (!ctx.profile.is_admin) left.appendChild(mkLink("ملفي", "profile.html"));
     var out = document.createElement("button");
     out.textContent = "خروج";
     out.style.cssText =
