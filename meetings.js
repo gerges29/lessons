@@ -46,3 +46,10 @@ window.MEETINGS = [
     ]
   }
 ];
+
+/* اسم اللقاء من رقمه، مثلًا: "اللقاء الأول: التلمذة" */
+window.meetingName = function (n) {
+  var ord = ["الأول", "الثاني", "الثالث", "الرابع"];
+  var m = window.MEETINGS.filter(function (x) { return x.id === Number(n); })[0];
+  return m ? "اللقاء " + ord[m.id - 1] + ": " + m.title : null;
+};

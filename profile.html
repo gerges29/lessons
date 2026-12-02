@@ -193,6 +193,7 @@
     margin-bottom: 12px;
   }
   .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .mtag { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border-radius: 999px; background: var(--blue-soft); color: #2349c4; font-size: 13px; font-weight: 700; }
   .when { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 6px; }
   .when svg { width: 16px; height: 16px; }
   .ans { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: #1d2a47; }
@@ -295,6 +296,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="brand.js"></script>
+<script src="meetings.js"></script>
 <script src="app.js"></script>
 </head>
 <body>
@@ -501,11 +503,13 @@
   }
 
   // ---- الواجبات والدرجات ----
-  var sr = await window.db
-    .from("submissions")
-    .select("id,answer,file_path,file_name,created_at,grade,max_grade,graded_at")
-    .eq("user_id", targetId)
-    .order("created_at", { ascending: false });
+  var pcols = "id,answer,file_path,file_name,created_at,grade,max_grade,graded_at";
+  var sr = await window.db.from("submissions").select(pcols + ",meeting")
+    .eq("user_id", targetId).order("created_at", { ascending: false });
+  if (sr.error) {
+    sr = await window.db.from("submissions").select(pcols)
+      .eq("user_id", targetId).order("created_at", { ascending: false });
+  }
   if (sr.error) {
     $("list").textContent = "معرفتش أحمّل الواجبات: " + sr.error.message;
     return;
@@ -608,6 +612,13 @@
   rows.forEach(function (s) {
     var card = document.createElement("article");
     card.className = "sub";
+    var pmn = s.meeting ? window.meetingName(s.meeting) : null;
+    if (pmn) {
+      var ptag = document.createElement("div");
+      ptag.className = "mtag";
+      ptag.textContent = pmn;
+      card.appendChild(ptag);
+    }
     var head = document.createElement("div");
     head.className = "sub-head";
     var when = document.createElement("div");

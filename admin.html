@@ -66,6 +66,9 @@
   }
   .filter { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin: 6px 2px 0; cursor: pointer; }
   .filter[hidden] { display: none; }
+  .filter select { padding: 6px 10px; border: 1px solid #c5cde0; border-radius: 10px; font: inherit; font-size: 14px; background: #fff; color: var(--ink); }
+  .mtag { display: inline-block; margin-top: 10px; padding: 2px 10px; border-radius: 999px; background: var(--blue-soft); color: #2349c4; font-size: 13px; font-weight: 700; }
+  .mtag.none-m { background: #eef1f7; color: var(--muted); font-weight: 500; }
   .count { color: var(--muted); font-size: 14px; margin: 12px 2px; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
@@ -135,6 +138,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="brand.js"></script>
+<script src="meetings.js"></script>
 <script src="app.js"></script>
 </head>
 <body>
@@ -154,9 +158,10 @@
       </div>
       <input type="search" class="search" id="q" placeholder="ابحث باسم الطالب">
     </div>
-    <label class="filter" id="filterBox" hidden>
-      <input type="checkbox" id="pendingOnly"> اللي لسه ما اتصححش بس
-    </label>
+    <div class="filter" id="filterBox" hidden>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pendingOnly"> اللي لسه ما اتصححش بس</label>
+      <select id="meetingFilter" aria-label="فلتر اللقاء"></select>
+    </div>
     <div class="count" id="count"></div>
     <div id="list"></div>
   </div>
@@ -236,9 +241,11 @@
 
   function renderSubs(term) {
     var only = $("pendingOnly").checked;
+    var mf = $("meetingFilter").value;
     var rows = subs.filter(function (s) {
       var n = ((s.profiles && s.profiles.full_name) || "").toLowerCase();
-      return (!term || n.indexOf(term) !== -1) && (!only || !hasGrade(s));
+      var okM = mf === "" || (mf === "0" ? !s.meeting : String(s.meeting) === mf);
+      return okM && (!term || n.indexOf(term) !== -1) && (!only || !hasGrade(s));
     });
     $("count").textContent = rows.length + " واجب";
     var list = $("list");
@@ -263,6 +270,11 @@
       head.appendChild(who);
       head.appendChild(when);
       card.appendChild(head);
+      var mt = document.createElement("div");
+      var mnm = s.meeting ? window.meetingName(s.meeting) : null;
+      mt.className = "mtag" + (mnm ? "" : " none-m");
+      mt.textContent = mnm || "من غير لقاء";
+      card.appendChild(mt);
       if (s.answer) {
         var ans = document.createElement("div");
         ans.className = "ans";
@@ -312,6 +324,14 @@
   $("tabSubs").onclick = function () { setTab("subs"); };
   $("q").addEventListener("input", render);
   $("pendingOnly").addEventListener("change", render);
+  (function () {
+    var f = $("meetingFilter");
+    function opt(v, t) { var o = document.createElement("option"); o.value = v; o.textContent = t; f.appendChild(o); }
+    opt("", "كل اللقاءات");
+    window.MEETINGS.forEach(function (m) { opt(String(m.id), window.meetingName(m.id)); });
+    opt("0", "من غير لقاء");
+    f.addEventListener("change", render);
+  })();
 
   var pendingBy = {};
 
@@ -337,11 +357,19 @@
   students = pr.data;
   students.forEach(function (p) { byId[p.id] = p; });
 
+  var scols = "id,user_id,answer,file_path,file_name,created_at,grade,max_grade";
   var sr = await window.db
     .from("submissions")
-    .select("id,user_id,answer,file_path,file_name,created_at,grade,max_grade,profiles(full_name)")
+    .select(scols + ",meeting,profiles(full_name)")
     .order("created_at", { ascending: false })
     .limit(1000);
+  if (sr.error) {
+    sr = await window.db
+      .from("submissions")
+      .select(scols + ",profiles(full_name)")
+      .order("created_at", { ascending: false })
+      .limit(1000);
+  }
   if (sr.error) {
     $("list").textContent = "معرفتش أحمّل الواجبات: " + sr.error.message;
     return;
