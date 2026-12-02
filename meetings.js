@@ -4,7 +4,7 @@ window.MEETINGS = [
   {
     id: 1,
     title: "التلمذة",
-    icon: "multiply",
+    icon: "sprout",
     open: true,
     summary: "اللقاء الأول",
     sections: [
@@ -15,7 +15,7 @@ window.MEETINGS = [
   {
     id: 2,
     title: "دعوة إلى حياة المسيح",
-    icon: "heart",
+    icon: "book",
     open: false,
     summary: "اللقاء الثاني",
     sections: [
@@ -26,7 +26,7 @@ window.MEETINGS = [
   {
     id: 3,
     title: "الدعوة",
-    icon: "target",
+    icon: "pray",
     open: false,
     summary: "اللقاء الثالث",
     sections: [
