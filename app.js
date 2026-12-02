@@ -136,8 +136,7 @@
     right.style.cssText = "display:flex;align-items:center;gap:16px;min-width:0";
     if (opts.back) right.appendChild(mkLink("← رجوع", opts.back));
 
-    var me = document.createElement(ctx.profile.is_admin ? "div" : "a");
-    if (!ctx.profile.is_admin) me.href = "profile.html";
+    var me = document.createElement("div");
     me.style.cssText = "display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:0";
     var av = document.createElement("div");
     av.style.cssText = "width:36px;height:36px;border-radius:50%;flex:none;font-weight:700;font-size:16px";
@@ -145,7 +144,20 @@
     var nm = document.createElement("span");
     nm.textContent = ctx.profile.full_name;
     nm.style.cssText = "font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw";
-    me.appendChild(av);
+    if (ctx.profile.is_admin) {
+      me.appendChild(av);
+    } else {
+      // الطالب يدوس على صورته عشان يدخل ملفه
+      var pl = document.createElement("a");
+      pl.href = "profile.html";
+      pl.title = "ملفي الشخصي";
+      pl.setAttribute("aria-label", "ملفي الشخصي");
+      pl.style.cssText = "display:flex;border-radius:50%;cursor:pointer;transition:box-shadow .15s";
+      pl.onmouseenter = function () { pl.style.boxShadow = "0 0 0 3px #c9d6ff"; };
+      pl.onmouseleave = function () { pl.style.boxShadow = "none"; };
+      pl.appendChild(av);
+      me.appendChild(pl);
+    }
     me.appendChild(nm);
     right.appendChild(me);
 
@@ -159,7 +171,6 @@
     var left = document.createElement("div");
     left.style.cssText = "display:flex;align-items:center;gap:16px";
     if (ctx.profile.is_admin && !opts.noAdminLink) left.appendChild(mkLink("لوحة المعلم", "admin.html"));
-    if (!ctx.profile.is_admin) left.appendChild(mkLink("ملفي", "profile.html"));
     var out = document.createElement("button");
     out.textContent = "خروج";
     out.style.cssText =
