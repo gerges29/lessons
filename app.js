@@ -134,6 +134,15 @@
 
     var right = document.createElement("div");
     right.style.cssText = "display:flex;align-items:center;gap:16px;min-width:0";
+    // شعار المدرسة (للرجوع للرئيسية) على الشاشات العريضة
+    if (window.brandMark && window.matchMedia && window.matchMedia("(min-width:560px)").matches) {
+      var home = document.createElement("a");
+      home.href = "index.html";
+      home.setAttribute("aria-label", "الصفحة الرئيسية");
+      home.style.cssText = "display:flex;flex:none";
+      home.innerHTML = window.brandMark(34);
+      right.appendChild(home);
+    }
     if (opts.back) right.appendChild(mkLink("← رجوع", opts.back));
 
     var me = document.createElement("div");

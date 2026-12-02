@@ -3,98 +3,102 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تسجيل الدخول</title>
+<title>تسجيل الدخول | مدرسة القيادة والإرسالية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand.css">
 <style>
   * { box-sizing: border-box; }
   body {
     margin: 0;
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f1f5f9;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    color: #1e293b;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--f-body);
   }
-  .card {
-    width: 100%;
-    max-width: 380px;
-    margin: 24px;
-    padding: 28px;
-    background: #fff;
-    border: 2px solid #e2e8f0;
-    border-radius: 20px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-  }
-  .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
-  .tab {
-    flex: 1;
-    padding: 10px;
-    border: 1px solid #cbd5e1;
-    background: #fff;
-    border-radius: 10px;
-    font: inherit;
-    font-size: 16px;
-    cursor: pointer;
-    color: #475569;
-  }
-  .tab.active { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 700; }
-  label { display: block; margin: 14px 0 6px; font-size: 15px; font-weight: 600; }
-  input {
-    width: 100%;
-    padding: 11px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    font: inherit;
-    font-size: 16px;
-  }
-  input:focus { outline: 2px solid #93c5fd; border-color: #3b82f6; }
-  .go {
-    width: 100%;
-    margin-top: 20px;
-    padding: 12px;
-    border: 0;
-    border-radius: 10px;
-    background: #2563eb;
-    color: #fff;
-    font: inherit;
-    font-size: 17px;
-    font-weight: 700;
-    cursor: pointer;
-  }
+  :focus-visible { outline: 3px solid #93b0ff; outline-offset: 2px; }
+
+  .side { position: relative; background: var(--night); color: #fff; overflow: hidden; min-height: 100vh; display: flex; justify-content: center; }
+  .side .art { position: absolute; inset: 0; }
+  .side .art svg { width: 100%; height: 100%; display: block; }
+  .side .txt { position: relative; z-index: 1; padding: 72px 40px 0; text-align: center; max-width: 540px; }
+  .side .mark { width: 60px; height: 60px; margin: 0 auto; }
+  .side h1 { font-family: var(--f-display); font-size: clamp(2.1rem, 4vw, 3.1rem); line-height: 1.2; font-weight: 700; margin: 16px 0 12px; }
+  .side p { margin: 0; color: #cdd6ee; line-height: 1.9; font-size: 1.08rem; }
+
+  .main { display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
+  .card { width: 100%; max-width: 400px; }
+  .card h2 { font-family: var(--f-display); font-size: 2rem; margin: 0 0 6px; line-height: 1.25; }
+  .card .hint { margin: 0 0 22px; color: var(--muted); }
+  .tabs { display: flex; gap: 4px; padding: 4px; background: #e8ecf5; border-radius: 12px; margin-bottom: 8px; }
+  .tab { flex: 1; padding: 9px; border: 0; background: transparent; border-radius: 9px; font: inherit; font-size: 16px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15, 27, 51, 0.14); }
+  label { display: block; margin: 16px 0 6px; font-size: 15px; font-weight: 600; }
+  input { width: 100%; padding: 12px 14px; border: 1px solid #c5cde0; border-radius: 12px; font: inherit; font-size: 16px; background: #fff; color: var(--ink); }
+  input:focus { outline: 3px solid #b9ccff; border-color: var(--blue); }
+  .go { width: 100%; margin-top: 22px; padding: 13px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; transition: background 0.15s; }
+  .go:hover { background: #1b2b50; }
   .go:disabled { opacity: 0.6; cursor: wait; }
-  .msg { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 15px; line-height: 1.6; display: none; }
-  .msg.err { display: block; background: #fef2f2; color: #b91c1c; }
+  .msg { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 15px; line-height: 1.7; display: none; }
+  .msg.err { display: block; background: #fef2f2; color: #b42318; }
   .msg.ok { display: block; background: #f0fdf4; color: #15803d; }
-  h1 { margin: 0 0 18px; font-size: 24px; text-align: center; }
   .hide { display: none; }
+
+  @media (max-width: 860px) {
+    body { grid-template-columns: 1fr; }
+    .side { min-height: 270px; }
+    .side .txt { padding: 28px 20px 0; }
+    .side .mark { width: 44px; height: 44px; }
+    .side h1 { font-size: 1.8rem; margin: 10px 0 0; }
+    .side p { display: none; }
+    .main { align-items: flex-start; padding-top: 28px; }
+  }
 </style>
 </head>
 <body>
-  <div class="card">
-    <h1>أهلًا بيك 👋</h1>
-    <div class="tabs">
-      <button type="button" class="tab active" id="tabLogin">دخول</button>
-      <button type="button" class="tab" id="tabReg">حساب جديد</button>
+  <aside class="side">
+    <div class="art" id="art"></div>
+    <div class="txt">
+      <div class="mark" id="mark"></div>
+      <h1>مدرسة القيادة والإرسالية</h1>
+      <p>رحلة تكوينية لإعداد قادة ناضجين، مصلين، صانعي تلاميذ.</p>
     </div>
-    <form id="form" autocomplete="on">
-      <label for="name">الاسم</label>
-      <input id="name" type="text" maxlength="40" autocomplete="username" required>
-      <label for="pass">كلمة المرور</label>
-      <input id="pass" type="password" autocomplete="current-password" required>
-      <div id="pass2Wrap" class="hide">
-        <label for="pass2">أكّد كلمة المرور</label>
-        <input id="pass2" type="password" autocomplete="new-password">
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h2>أهلًا بيك</h2>
+      <p class="hint">ادخل بالاسم وكلمة المرور.</p>
+      <div class="tabs">
+        <button type="button" class="tab active" id="tabLogin">دخول</button>
+        <button type="button" class="tab" id="tabReg">حساب جديد</button>
       </div>
-      <button class="go" id="go" type="submit">دخول</button>
-    </form>
-    <div id="msg" class="msg"></div>
-  </div>
+      <form id="form" autocomplete="on">
+        <label for="name">الاسم</label>
+        <input id="name" type="text" maxlength="40" autocomplete="username" required>
+        <label for="pass">كلمة المرور</label>
+        <input id="pass" type="password" autocomplete="current-password" required>
+        <div id="pass2Wrap" class="hide">
+          <label for="pass2">أكّد كلمة المرور</label>
+          <input id="pass2" type="password" autocomplete="new-password">
+        </div>
+        <button class="go" id="go" type="submit">دخول</button>
+      </form>
+      <div id="msg" class="msg"></div>
+    </div>
+  </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="brand.js"></script>
 <script src="app.js"></script>
 <script>
+  document.getElementById("art").innerHTML = window.heroArt();
+  document.getElementById("mark").innerHTML = window.brandMark(60);
+
   var mode = "login";
   var $ = function (id) { return document.getElementById(id); };
 

@@ -4,92 +4,91 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الدرس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand.css">
 <style>
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: #f1f5f9;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-  }
-  .grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px;
-    justify-content: center;
-    padding: 24px;
-  }
-  .box {
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.7; }
+  :focus-visible { outline: 3px solid #93b0ff; outline-offset: 3px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .mod {
     position: relative;
-    width: 220px;
-    height: 220px;
-    padding: 16px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    text-align: center;
-    background: #ffffff;
-    color: #1e293b;
-    font-size: 26px;
-    font-weight: 700;
-    line-height: 1.5;
+    gap: 18px;
+    min-height: 124px;
+    padding: 20px 22px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    color: inherit;
     text-decoration: none;
-    border-radius: 20px;
-    border: 2px solid #e2e8f0;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
   }
-  a.box:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.14);
-    border-color: #3b82f6;
-    color: #2563eb;
+  .mod .badge {
+    flex: none;
+    width: 60px;
+    height: 60px;
+    padding: 15px;
+    border-radius: 16px;
+    background: var(--night);
+    color: var(--gold-light);
   }
-  .box.locked {
-    background: #e5e7eb;
-    color: #94a3b8;
-    border-color: #d1d5db;
-    box-shadow: none;
-    cursor: not-allowed;
-    user-select: none;
-  }
-  .lock {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    width: 28px;
-    height: 28px;
-    color: #64748b;
-  }
+  .mod h2 { margin: 0; font-family: var(--f-display); font-size: 1.4rem; line-height: 1.35; }
+  .mod .state { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.92rem; color: var(--muted); }
+  .mod .state svg { width: 16px; height: 16px; }
+  a.mod { transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
+  a.mod:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 8px 22px rgba(15, 27, 51, 0.1); }
+  a.mod .state { color: #15803d; font-weight: 600; }
+  a.mod .state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22a35a; }
+  .mod.locked { background: #eef1f7; border-style: dashed; border-color: #c5cde0; cursor: not-allowed; user-select: none; }
+  .mod.locked .badge { background: #d5dbe9; color: #7b88a6; }
+  .mod.locked h2 { color: #7b88a6; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="brand.js"></script>
 <script src="app.js"></script>
 </head>
 <body>
-  <div class="grid">
-    <a class="box" href="call.html">الدعوة لحياة المسيح</a>
-
-    <div class="box locked" aria-disabled="true">
-      الإرسالية
-      <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="مقفول"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  <header class="page-head">
+    <div class="art" id="art"></div>
+    <div class="txt">
+      <h1>الدرس</h1>
+      <p>مدرسة القيادة والإرسالية</p>
     </div>
+  </header>
 
-    <div class="box locked" aria-disabled="true">
-      الخدمة
-      <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="مقفول"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    </div>
+  <main class="wrap">
+    <div class="grid">
+      <a class="mod" href="call.html">
+        <span class="badge ic" data-icon="heart"></span>
+        <div><h2>الدعوة لحياة المسيح</h2><div class="state">مفتوح</div></div>
+      </a>
 
-    <div class="box locked" aria-disabled="true">
-      المجتمع
-      <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="مقفول"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <div class="mod locked" aria-disabled="true">
+        <span class="badge ic" data-icon="globe"></span>
+        <div><h2>الإرسالية</h2><div class="state"><span class="ic" data-icon="lock"></span>مقفول</div></div>
+      </div>
+
+      <div class="mod locked" aria-disabled="true">
+        <span class="badge ic" data-icon="multiply"></span>
+        <div><h2>الخدمة</h2><div class="state"><span class="ic" data-icon="lock"></span>مقفول</div></div>
+      </div>
+
+      <div class="mod locked" aria-disabled="true">
+        <span class="badge ic" data-icon="users"></span>
+        <div><h2>المجتمع</h2><div class="state"><span class="ic" data-icon="lock"></span>مقفول</div></div>
+      </div>
     </div>
-  </div>
+  </main>
+
 <script>
+  document.getElementById("art").innerHTML = window.miniArt();
+  window.fillIcons();
   window.requireLogin().then(function (ctx) {
     if (ctx) window.mountTopbar(ctx, { back: "index.html" });
   });

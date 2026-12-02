@@ -6,7 +6,7 @@
 <title>الملف الشخصي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #0f1b33;
@@ -40,12 +40,8 @@
     border-radius: 20px;
     overflow: hidden;
   }
-  .banner {
-    height: 132px;
-    background:
-      repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 14px, rgba(255,255,255,0) 14px 28px),
-      var(--ink);
-  }
+  .banner { height: 132px; background: #0b1630; }
+  .banner svg { width: 100%; height: 100%; display: block; }
   .hero-body {
     display: flex;
     gap: 22px;
@@ -82,7 +78,7 @@
   .cam:disabled { opacity: .6; cursor: wait; }
   .cam svg { width: 19px; height: 19px; }
   .info { padding-top: 16px; min-width: 0; flex: 1; }
-  h1 { margin: 0; font-size: 28px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+  h1 { margin: 0; font-family: "El Messiri", "IBM Plex Sans Arabic", serif; font-size: 30px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .chip {
     display: inline-flex;
@@ -188,7 +184,7 @@
   }
 
   /* ---- الواجبات ---- */
-  h2 { margin: 0 0 14px; font-size: 20px; font-weight: 700; }
+  h2 { margin: 0 0 14px; font-family: "El Messiri", "IBM Plex Sans Arabic", serif; font-size: 22px; font-weight: 700; }
   .sub {
     background: var(--card);
     border: 1px solid var(--line);
@@ -298,12 +294,13 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="brand.js"></script>
 <script src="app.js"></script>
 </head>
 <body>
   <div class="wrap">
     <section class="hero">
-      <div class="banner"></div>
+      <div class="banner" id="banner"></div>
       <div class="hero-body">
         <div class="avatar-wrap">
           <div class="avatar" id="avatar"></div>
@@ -361,6 +358,8 @@
 
   var ctx = await window.requireLogin();
   if (!ctx) return;
+
+  if (window.miniArt) $("banner").innerHTML = window.miniArt();
 
   var param = new URLSearchParams(location.search).get("id");
   var isAdmin = !!ctx.profile.is_admin;

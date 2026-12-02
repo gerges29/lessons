@@ -1,0 +1,67 @@
+/* هوية مدرسة القيادة والإرسالية - ألوان وخطوط ومكوّنات مشتركة */
+:root {
+  --night: #0b1630;
+  --ink: #0f1b33;
+  --muted: #5b6785;
+  --line: #e3e8f2;
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --blue: #2f5bea;
+  --blue-dark: #2349c4;
+  --blue-soft: #e8eeff;
+  --gold: #e8a317;
+  --gold-light: #f6c453;
+  --f-display: "El Messiri", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, serif;
+  --f-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+/* شريط العنوان في الصفحات الداخلية */
+.page-head {
+  position: relative;
+  background: var(--night);
+  color: #fff;
+  overflow: hidden;
+}
+.page-head .art { position: absolute; inset: 0; }
+.page-head .art svg { width: 100%; height: 100%; display: block; }
+.page-head .txt {
+  position: relative;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 38px 20px 44px;
+}
+.page-head h1 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(1.9rem, 4.4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.page-head p {
+  margin: 8px 0 0;
+  color: #cdd6ee;
+  max-width: 52ch;
+}
+
+/* حركة الشروق: الشمس تطلع، والأشعة تظهر وتدور ببطء */
+.b-sun { animation: b-rise 2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.b-halo { animation: b-fade 1.8s ease-out both; }
+.b-stars { animation: b-fade 2.4s 0.4s ease-out both; }
+.b-rays, .b-rays-mini {
+  opacity: 0;
+  animation: b-fade 2.4s 1s ease-out forwards, b-spin 170s linear infinite;
+}
+@keyframes b-rise { from { transform: translateY(90px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes b-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes b-spin { to { transform: rotate(360deg); } }
+
+/* أيقونة داخل عنصر */
+.ic svg { width: 100%; height: 100%; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
