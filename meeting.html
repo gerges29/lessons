@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="visibility:hidden">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اللقاء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.7; }
+  :focus-visible { outline: 3px solid #93b0ff; outline-offset: 3px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 16px 72px; }
+  .sec { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin-bottom: 16px; }
+  .sec h2 { margin: 0 0 8px; font-family: var(--f-display); font-size: 1.4rem; }
+  .sec p { margin: 0; white-space: pre-wrap; color: #27355a; line-height: 1.9; }
+  .sec p.empty { color: var(--muted); }
+  .go { display: inline-block; margin-top: 8px; padding: 12px 28px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
+  .go:hover { background: #1b2b50; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="brand.js"></script>
+<script src="meetings.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+  <header class="page-head">
+    <div class="art" id="art"></div>
+    <div class="txt">
+      <h1 id="title"></h1>
+      <p id="sub"></p>
+    </div>
+  </header>
+  <main class="wrap" id="body"></main>
+
+<script>
+(async function () {
+  var ctx = await window.requireLogin();
+  if (!ctx) return;
+  var id = parseInt(new URLSearchParams(location.search).get("id"), 10);
+  var m = (window.MEETINGS || []).filter(function (x) { return x.id === id; })[0];
+  if (!m || (!m.open && !ctx.profile.is_admin)) { location.replace("lesson.html"); return; }
+
+  document.getElementById("art").innerHTML = window.miniArt();
+  window.mountTopbar(ctx, { back: "lesson.html" });
+  document.title = m.title;
+  document.getElementById("title").textContent = m.title;
+  document.getElementById("sub").textContent = m.summary || "";
+
+  var body = document.getElementById("body");
+  m.sections.forEach(function (s) {
+    var box = document.createElement("section");
+    box.className = "sec";
+    var h = document.createElement("h2");
+    h.textContent = s.h;
+    var p = document.createElement("p");
+    p.textContent = s.p || "لسه ما اتضافش.";
+    if (!s.p) p.className = "empty";
+    box.appendChild(h);
+    box.appendChild(p);
+    body.appendChild(box);
+  });
+  var a = document.createElement("a");
+  a.className = "go";
+  a.href = "homework.html";
+  a.textContent = "سلّم الواجب";
+  body.appendChild(a);
+})();
+</script>
+</body>
+</html>

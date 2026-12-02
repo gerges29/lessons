@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الدرس</title>
+<title>اللقاءات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -51,46 +51,57 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="brand.js"></script>
+<script src="meetings.js"></script>
 <script src="app.js"></script>
 </head>
 <body>
   <header class="page-head">
     <div class="art" id="art"></div>
     <div class="txt">
-      <h1>الدرس</h1>
+      <h1>اللقاءات</h1>
       <p>مدرسة القيادة والإرسالية</p>
     </div>
   </header>
 
   <main class="wrap">
-    <div class="grid">
-      <a class="mod" href="call.html">
-        <span class="badge ic" data-icon="heart"></span>
-        <div><h2>الدعوة لحياة المسيح</h2><div class="state">مفتوح</div></div>
-      </a>
-
-      <div class="mod locked" aria-disabled="true">
-        <span class="badge ic" data-icon="globe"></span>
-        <div><h2>الإرسالية</h2><div class="state"><span class="ic" data-icon="lock"></span>مقفول</div></div>
-      </div>
-
-      <div class="mod locked" aria-disabled="true">
-        <span class="badge ic" data-icon="multiply"></span>
-        <div><h2>الخدمة</h2><div class="state"><span class="ic" data-icon="lock"></span>مقفول</div></div>
-      </div>
-
-      <div class="mod locked" aria-disabled="true">
-        <span class="badge ic" data-icon="users"></span>
-        <div><h2>المجتمع</h2><div class="state"><span class="ic" data-icon="lock"></span>مقفول</div></div>
-      </div>
-    </div>
+    <div class="grid" id="grid"></div>
   </main>
 
 <script>
   document.getElementById("art").innerHTML = window.miniArt();
-  window.fillIcons();
   window.requireLogin().then(function (ctx) {
-    if (ctx) window.mountTopbar(ctx, { back: "index.html" });
+    if (!ctx) return;
+    window.mountTopbar(ctx, { back: "index.html" });
+    var grid = document.getElementById("grid");
+    window.MEETINGS.forEach(function (m) {
+      var open = m.open || ctx.profile.is_admin;
+      var el = document.createElement(open ? "a" : "div");
+      el.className = "mod" + (open ? "" : " locked");
+      if (open) el.href = "meeting.html?id=" + m.id;
+      else el.setAttribute("aria-disabled", "true");
+      var badge = document.createElement("span");
+      badge.className = "badge ic";
+      badge.setAttribute("data-icon", m.icon);
+      var box = document.createElement("div");
+      var h = document.createElement("h2");
+      h.textContent = m.title;
+      var st = document.createElement("div");
+      st.className = "state";
+      if (open) st.textContent = m.open ? "مفتوح" : "مقفول للطلاب";
+      else {
+        var lk = document.createElement("span");
+        lk.className = "ic";
+        lk.setAttribute("data-icon", "lock");
+        st.appendChild(lk);
+        st.appendChild(document.createTextNode("مقفول"));
+      }
+      box.appendChild(h);
+      box.appendChild(st);
+      el.appendChild(badge);
+      el.appendChild(box);
+      grid.appendChild(el);
+    });
+    window.fillIcons();
   });
 </script>
 </body>
