@@ -89,7 +89,7 @@
   .badge.done { background: #dcfce7; color: #166534; }
   .badge.wait { background: #eef1f7; color: var(--muted); font-weight: 600; }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
 <script src="config.js"></script>
 <script src="brand.js"></script>
 <script src="meetings.js"></script>
@@ -156,6 +156,7 @@ document.getElementById("art").innerHTML = window.miniArt();
     sel.appendChild(o);
   });
   var pre = new URLSearchParams(location.search).get("meeting");
+  if (!/^[1-4]$/.test(pre || "")) pre = null;
   if (pre && sel.querySelector('option[value="' + pre + '"]')) sel.value = pre;
 
   async function load() {
