@@ -280,6 +280,13 @@
   .note { font-size: 14px; }
   .note.ok { color: var(--green); }
   .note.err { color: var(--red); }
+  .manage { background: var(--card); border: 1px solid #f1c7c2; border-radius: 14px; padding: 16px 20px; margin: 0 0 24px; }
+  .manage h3 { margin: 0 0 4px; font-family: "El Messiri", "IBM Plex Sans Arabic", serif; font-size: 18px; }
+  .manage p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .manage .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.danger:hover { background: #8f1c12; }
+  .chip.off { background: #fde8e8; color: var(--red); }
   .none { text-align: center; color: var(--muted); padding: 36px 16px; background: var(--card); border: 1px dashed #c5cde0; border-radius: 14px; }
 
   .toast {
@@ -361,6 +368,15 @@
       </div>
     </section>
 
+    <section class="manage" id="manage" hidden>
+      <h3>إدارة الحساب</h3>
+      <p>الإيقاف بيمنع الطالب من الدخول وبيفضل كل شيء محفوظ. المسح نهائي: بيمسح الحساب والواجبات والدرجات والصور.</p>
+      <div class="row">
+        <button class="btn" id="blockBtn" type="button"></button>
+        <button class="btn danger" id="delBtn" type="button">مسح الحساب نهائيًا</button>
+      </div>
+    </section>
+
     <h2>الواجبات</h2>
     <div id="list"></div>
   </div>
@@ -417,6 +433,57 @@
   $("name").textContent = prof.full_name;
   $("since").textContent = "انضم في " + window.fmtDay(prof.created_at);
   document.title = prof.full_name;
+
+  // ---- إدارة الحساب (للمعلم بس) ----
+  if (isAdmin && !isOwner) {
+    $("manage").hidden = false;
+    var offChip = document.createElement("span");
+    offChip.className = "chip off";
+    offChip.textContent = "موقوف";
+    function refreshBlock() {
+      $("blockBtn").textContent = prof.is_blocked ? "تفعيل الحساب" : "إيقاف الحساب";
+      offChip.hidden = !prof.is_blocked;
+    }
+    document.querySelector(".meta").appendChild(offChip);
+    refreshBlock();
+    function rpcErr(e) {
+      return /function|schema cache|does not exist/i.test(e.message)
+        ? "لازم تشغّل ملف update-admin.sql في Supabase الأول."
+        : e.message;
+    }
+    $("blockBtn").onclick = async function () {
+      var to = !prof.is_blocked;
+      if (!confirm(to ? "إيقاف حساب " + prof.full_name + "؟ مش هيقدر يدخل." : "تفعيل حساب " + prof.full_name + " تاني؟")) return;
+      $("blockBtn").disabled = true;
+      var r = await window.db.rpc("admin_set_blocked", { target: targetId, blocked: to });
+      $("blockBtn").disabled = false;
+      if (r.error) return toast("حصلت مشكلة: " + rpcErr(r.error), true);
+      prof.is_blocked = to;
+      refreshBlock();
+      toast(to ? "الحساب اتوقّف ✅" : "الحساب اتفعّل ✅");
+    };
+    $("delBtn").onclick = async function () {
+      var typed = prompt("المسح نهائي ومفيش رجوع فيه.\nاكتب اسم الطالب بالظبط للتأكيد:\n" + prof.full_name);
+      if (typed === null) return;
+      if (typed.trim() !== prof.full_name.trim()) return toast("الاسم مش مطابق، ما اتمسحش حاجة.", true);
+      $("delBtn").disabled = true;
+      var r = await window.db.rpc("admin_delete_user", { target: targetId });
+      if (r.error) { $("delBtn").disabled = false; return toast("حصلت مشكلة: " + rpcErr(r.error), true); }
+      // تنضيف الملفات (لو فشل، الحساب اتمسح خلاص)
+      async function wipe(bucket) {
+        try {
+          var l = await window.db.storage.from(bucket).list(targetId, { limit: 1000 });
+          if (l.data && l.data.length) {
+            await window.db.storage.from(bucket).remove(l.data.map(function (x) { return targetId + "/" + x.name; }));
+          }
+        } catch (e) {}
+      }
+      await wipe("homework");
+      await wipe("avatars");
+      alert("اتمسح حساب " + prof.full_name + ".");
+      location.replace("admin.html");
+    };
+  }
 
   // ---- الصورة ----
   var avatarEl = $("avatar");

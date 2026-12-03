@@ -239,6 +239,14 @@
       var sub = document.createElement("div");
       sub.className = "s";
       sub.textContent = n + " واجب";
+      if (p.is_blocked) {
+        var bp = document.createElement("span");
+        bp.className = "pill";
+        bp.style.background = "#fde8e8";
+        bp.style.color = "#b42318";
+        bp.textContent = "موقوف";
+        sub.appendChild(bp);
+      }
       if (pend) {
         var pill = document.createElement("span");
         pill.className = "pill";
@@ -353,10 +361,18 @@
   // نجرب الأعمدة الجديدة (الصورة)، ولو لسه مش موجودة نرجع للقديم
   var pr = await window.db
     .from("profiles")
-    .select("id,full_name,avatar_path,submissions(count)")
+    .select("id,full_name,avatar_path,is_blocked,submissions(count)")
     .eq("is_admin", false)
     .order("full_name", { ascending: true })
     .limit(2000);
+  if (pr.error) {
+    pr = await window.db
+      .from("profiles")
+      .select("id,full_name,avatar_path,submissions(count)")
+      .eq("is_admin", false)
+      .order("full_name", { ascending: true })
+      .limit(2000);
+  }
   if (pr.error) {
     pr = await window.db
       .from("profiles")

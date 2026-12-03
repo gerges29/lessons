@@ -139,6 +139,7 @@
     var m = ((err && err.message) || "").toLowerCase();
     if (m.indexOf("already registered") !== -1 || m.indexOf("already been registered") !== -1)
       return "الاسم ده مسجّل قبل كده. جرّب تدخل بيه، أو استخدم اسم تاني.";
+    if (m.indexOf("banned") !== -1) return "الحساب ده موقوف. كلّم المعلم.";
     if (m.indexOf("invalid login") !== -1) return "الاسم أو كلمة المرور غلط.";
     if (m.indexOf("email not confirmed") !== -1)
       return "الحساب محتاج تأكيد من الإعدادات. بلّغ المعلم.";
@@ -150,6 +151,7 @@
     return "حصلت مشكلة: " + (err && err.message ? err.message : "غير معروفة");
   }
 
+  if (new URLSearchParams(location.search).get("blocked")) msg("الحساب ده موقوف. كلّم المعلم.");
   if (!window.configOk) {
     msg("الموقع لسه مش متربط بقاعدة البيانات. افتح ملف config.js وحط بيانات Supabase (الخطوات في SETUP.md).");
   } else {

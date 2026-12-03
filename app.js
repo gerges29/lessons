@@ -45,9 +45,16 @@
     // لو تحديث الصور لسه ما اتشغّلش في قاعدة البيانات، نرجع للأعمدة القديمة
     var p = await window.db
       .from("profiles")
-      .select("full_name,is_admin,avatar_path,bio")
+      .select("full_name,is_admin,avatar_path,bio,is_blocked")
       .eq("id", session.user.id)
       .maybeSingle();
+    if (p.error) {
+      p = await window.db
+        .from("profiles")
+        .select("full_name,is_admin,avatar_path,bio")
+        .eq("id", session.user.id)
+        .maybeSingle();
+    }
     if (p.error) {
       p = await window.db
         .from("profiles")
@@ -56,6 +63,11 @@
         .maybeSingle();
     }
     var profile = p.data || { full_name: "", is_admin: false };
+    if (profile.is_blocked) {
+      await window.db.auth.signOut();
+      location.replace("login.html?blocked=1");
+      return null;
+    }
     if (opts.admin && !profile.is_admin) {
       location.replace("index.html");
       return null;
